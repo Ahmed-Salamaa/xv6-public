@@ -89,3 +89,17 @@ sys_uptime(void)
   release(&tickslock);
   return xticks;
 }
+
+int readcount ;
+
+int 
+sys_getreadcount(void)
+{
+  return readcount ;
+}
+
+void
+readincrement(void)
+{
+  readcount ++ ;
+}
