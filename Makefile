@@ -185,6 +185,7 @@ UPROGS=\
 	_zombie\
 	_ps\
 	_bad_allocate\
+	_test_protect\
 
 fs.img: mkfs README $(UPROGS)
 	./mkfs fs.img README $(UPROGS)

@@ -111,3 +111,34 @@ sys_getpinfo(void)
 
   return getpinfo(ps) ;
 }
+
+int
+sys_mprotect(void)
+{
+  void * addr ;
+  int len ;
+
+  if ( argptr( 0 , ( char ** )(&addr) , 0 ) < 0 )
+    return -1;
+
+  if ( argint( 1 , &len ) < 0 )
+    return -1;
+
+  return pages_protect_change( addr , len , 1 ) ;
+} 
+
+
+int
+sys_munprotect(void)
+{
+  void * addr ;
+  int len ;
+
+  if ( argptr( 0 , ( char ** )(&addr) , 0 ) < 0 )
+    return -1;
+
+  if ( argint( 1 , &len ) < 0 )
+    return -1;
+
+  return pages_protect_change( addr , len , 0 ) ;
+}

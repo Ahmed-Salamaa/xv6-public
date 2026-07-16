@@ -385,6 +385,46 @@ copyout(pde_t *pgdir, uint va, void *p, uint len)
   return 0;
 }
 
+// type = 1 for protect
+int pages_protect_change (void *addr, int len , int type )
+{
+  struct proc * currp = myproc() ;
+  uint a = ( uint ) addr ;
+  pde_t * pgdir = currp->pgdir ;
+  pte_t *pte ;
+
+  if ( len <= 0 ) 
+    return -1 ;
+
+  if ( a % PGSIZE )
+    return -1 ;
+    
+  if ( a + PGSIZE * len > currp->sz )
+    return -1 ;
+
+  for ( int i = 0 ; i < len ; i ++ )
+  {
+    
+    pte = walkpgdir( pgdir , ( void * ) a , 0 ) ;
+
+    if ( pte == 0 )
+      return -1 ;
+
+     if ( ( *pte & PTE_P ) == 0 )
+      return -1 ; 
+
+    if ( type ) * pte &= ~ (PTE_W) ;
+    else * pte |= (PTE_W) ;
+    
+    a += PGSIZE ;
+
+  }
+
+  lcr3(V2P(currp->pgdir));
+
+  return 0 ;
+}
+
 //PAGEBREAK!
 // Blank page.
 //PAGEBREAK!
