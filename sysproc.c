@@ -89,3 +89,37 @@ sys_uptime(void)
   release(&tickslock);
   return xticks;
 }
+
+
+int
+sys_clone(void)
+{
+
+  int fnc ;
+  if ( argint( 0 , &fnc ) < 0 ) return -1 ;
+
+
+  int arg1 ;
+  if ( argint( 1 , &arg1 ) < 0 ) return -1 ;
+
+
+  int arg2 ;
+  if ( argint( 2 , &arg2 ) < 0 ) return -1 ;
+
+
+  int stack ;
+  if ( argint( 3 , &stack ) < 0 ) return -1 ;
+
+  return clone( ( void * )fnc , ( void * )arg1 , ( void * )arg2 , ( void * )stack ) ;
+}
+
+
+int
+sys_join(void)
+{
+  int ptr ;
+  if ( argint( 0 , &ptr ) < 0 ) return -1 ;
+ 
+
+  return join( ( void ** )(ptr) ) ;
+}

@@ -3,6 +3,7 @@
 #include "fcntl.h"
 #include "user.h"
 #include "x86.h"
+#include "mmu.h"
 
 char*
 strcpy(char *s, const char *t)
@@ -103,4 +104,49 @@ memmove(void *vdst, const void *vsrc, int n)
   while(n-- > 0)
     *dst++ = *src++;
   return vdst;
+}
+
+
+
+int thread_create(void (*start_routine)(void *, void *), void *arg1, void *arg2)
+{
+  void * stack = malloc( PGSIZE ) ;
+  return clone( start_routine , arg1 , arg2 , stack ) ;
+}
+
+
+int thread_join(void)
+{
+  void * stack ;
+  int pid = join( &stack ) ;
+  
+  free( stack ) ;
+
+  return pid ;
+}
+
+static inline uint fetch_and_add ( uint *variable , uint value ) 
+{
+    asm volatile( "lock; xaddl %0, %1"
+                  : "+r" (value), "+m" (*variable)
+                  : 
+                  : "memory" ) ;
+    return value ;
+}
+
+void lock_init(lock_t *lk)
+{
+  lk->ticket = 0 ;
+  lk->turn = 0 ;
+}
+
+void lock_acquire(lock_t *lk)
+{
+    uint my_ticket = fetch_and_add ( &lk->ticket , 1 ) ;
+    while ( lk->turn != my_ticket ) ;
+}
+
+void lock_release(lock_t *lk)
+{
+  lk->turn ++ ;
 }

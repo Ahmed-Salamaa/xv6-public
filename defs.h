@@ -188,3 +188,10 @@ void            clearpteu(pde_t *pgdir, char *uva);
 
 // number of elements in fixed-size array
 #define NELEM(x) (sizeof(x)/sizeof((x)[0]))
+
+
+int sys_clone(void);
+int sys_join(void);
+
+int clone(void(*)(void *, void *), void *, void *, void *);
+int join(void **);
